@@ -29,6 +29,7 @@ public partial class PhotoWindow : Window
         StBackupBox.Text = st.BackupTarget;
         ImLibraryBox.Text = st.Library;
         PreferBox.Text = st.Library;
+        BuildCloudButtons();
         RenderStatus();
     }
 
@@ -441,6 +442,70 @@ public partial class PhotoWindow : Window
             bool unknown = _backupNote is null && st.BackupMissing < 0 && st.LastBackup is not null;
             StBkDot.Fill = ok ? DotOk : unknown ? DotUnknown : DotWarn;
         }
+        RenderCloudNote(st);
+    }
+
+    // ---- Skymapper ----
+
+    private List<CloudFolder> _clouds = new();
+
+    private void BuildCloudButtons()
+    {
+        _clouds = CloudFolders.Detect();
+        if (_clouds.Count == 0) return;
+        foreach (var c in _clouds)
+        {
+            var b = new System.Windows.Controls.Button { Content = "☁  " + c.Label, Tag = c, ToolTip = c.Path, Margin = new Thickness(0, 0, 6, 4) };
+            b.Click += OnStCloudPick;
+            StCloudPanel.Children.Add(b);
+        }
+        StCloudPanel.Visibility = Visibility.Visible;
+    }
+
+    private void OnStCloudPick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not CloudFolder cloud) return;
+        string library = StLibraryBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(library) || !Directory.Exists(library))
+        {
+            MessageBox.Show(this, Loc.T("Bk_ErrLibrary"), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        // Ligger biblioteket allerede i denne skymappen, gir en kopi samme sted ingen ekstra sikkerhet.
+        if (ReferenceEquals(CloudFolders.Containing(library, _clouds), cloud))
+        {
+            MessageBox.Show(this, string.Format(Loc.T("Cl_LibraryInside"), cloud.Provider), AppLinks.AppName,
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        StBackupBox.Text = CloudFolders.SuggestBackupPath(cloud, library);
+        SaveStatusInputs();
+        var st = PhotoSettings.Current;
+        st.BackupMissing = -1;
+        st.BackupMissingBytes = 0;
+        st.Save();
+        _backupNote = null;
+        RenderStatus();
+    }
+
+    /// <summary>Forklarer hva det betyr at backupen ligger i en skymappe, og om det er plass.</summary>
+    private void RenderCloudNote(PhotoSettings st)
+    {
+        var cloud = CloudFolders.Containing(st.BackupTarget, _clouds);
+        if (cloud is null) { StBkCloudNote.Visibility = Visibility.Collapsed; return; }
+
+        string text = string.Format(Loc.T("Cl_Note"), cloud.Provider);
+        long need = st.BackupMissing >= 0 ? st.BackupMissingBytes : st.LastCheck is not null ? st.LibraryBytes : -1;
+        long free = CloudFolders.FreeSpace(st.BackupTarget);
+        string drive = Path.GetPathRoot(st.BackupTarget)?.TrimEnd('\\') ?? "";
+        bool low = need > 0 && free >= 0 && need > free;
+        if (need > 0 && free >= 0)
+            text += " " + string.Format(Loc.T(low ? "Cl_SpaceLow" : "Cl_SpaceOk"), SizeConverter.Format(need), SizeConverter.Format(free), drive);
+        text += " " + string.Format(Loc.T("Cl_Quota"), cloud.Provider);
+        StBkCloudNote.Text = text;
+        StBkCloudNote.Foreground = low ? Brush("#C62828") : (System.Windows.Media.Brush)FindResource("SubtleText");
+        StBkCloudNote.Visibility = Visibility.Visible;
+        if (low) StBkDot.Fill = DotWarn;
     }
 
     private void OnStBrowseLibrary(object sender, RoutedEventArgs e)
@@ -574,8 +639,20 @@ public partial class PhotoWindow : Window
                 return;
             }
 
+            long free = CloudFolders.FreeSpace(target);
+            if (free >= 0 && diff.Bytes > free)
+            {
+                ScanBanner.Visibility = Visibility.Collapsed;
+                st.Save();
+                MessageBox.Show(this, string.Format(Loc.T("Bk_NoSpace"), SizeConverter.Format(diff.Bytes), SizeConverter.Format(free),
+                    Path.GetPathRoot(target)?.TrimEnd('\\')), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             string msg = string.Format(Loc.T("Bk_Confirm"), diff.ToCopy.Count.ToString("N0"), SizeConverter.Format(diff.Bytes), target);
-            if (PhotoBackup.SameDrive(library, target)) msg += "\n\n" + Loc.T("Bk_SameDrive");
+            var cloud = CloudFolders.Containing(target, _clouds);
+            if (cloud is not null) msg += "\n\n" + string.Format(Loc.T("Cl_ConfirmNote"), cloud.Provider);
+            else if (PhotoBackup.SameDrive(library, target)) msg += "\n\n" + Loc.T("Bk_SameDrive");
             ScanBanner.Visibility = Visibility.Collapsed;
             if (MessageBox.Show(this, msg, AppLinks.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
                 != MessageBoxResult.Yes) { st.Save(); return; }

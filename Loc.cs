@@ -239,6 +239,15 @@ public class Loc : INotifyPropertyChanged
         ["Bk_ErrTarget"] = "Velg en mappe å ta backup til (full sti, f.eks. F:\\Backup\\Bilder).",
         ["Bk_ErrInside"] = "Backupen og biblioteket kan ikke ligge inni hverandre.",
         ["Bk_ErrDrive"] = "Backupdisken er ikke tilkoblet.",
+        ["Bk_NoSpace"] = "Ikke nok plass på {2}. Backupen trenger {0}, men bare {1} er ledig.",
+        // Bildemodul: skymapper
+        ["Cl_Found"] = "Skymapper på denne PC-en:",
+        ["Cl_Note"] = "Backupen ligger i {0}-mappen, så {0} laster den opp til skyen i bakgrunnen.",
+        ["Cl_SpaceOk"] = "Den trenger {0} på {2} ({1} ledig).",
+        ["Cl_SpaceLow"] = "Ikke nok plass: den trenger {0} på {2}, men bare {1} er ledig.",
+        ["Cl_Quota"] = "Sjekk også at du har nok lagringsplass hos {0}.",
+        ["Cl_LibraryInside"] = "Biblioteket ligger allerede i {0}-mappen og lastes opp til skyen derfra.\n\nVelg en annen skytjeneste eller en ekstern disk for å få en uavhengig kopi.",
+        ["Cl_ConfirmNote"] = "Filene kopieres til {0}-mappen og lastes deretter opp av {0}. Kopien bruker plass på disken til du frigjør den i {0}.",
         // Trygghet
         ["Verdict_Safe"] = "Trygg å slette",
         ["Verdict_Caution"] = "Vær forsiktig",
@@ -489,6 +498,15 @@ public class Loc : INotifyPropertyChanged
         ["Bk_ErrTarget"] = "Pick a folder to back up to (full path, e.g. F:\\Backup\\Pictures).",
         ["Bk_ErrInside"] = "The backup and the library cannot be inside each other.",
         ["Bk_ErrDrive"] = "The backup drive is not connected.",
+        ["Bk_NoSpace"] = "Not enough space on {2}. The backup needs {0}, but only {1} is free.",
+        // Photo module: cloud folders
+        ["Cl_Found"] = "Cloud folders on this PC:",
+        ["Cl_Note"] = "The backup is in the {0} folder, so {0} uploads it to the cloud in the background.",
+        ["Cl_SpaceOk"] = "It needs {0} on {2} ({1} free).",
+        ["Cl_SpaceLow"] = "Not enough space: it needs {0} on {2}, but only {1} is free.",
+        ["Cl_Quota"] = "Also check that you have enough storage with {0}.",
+        ["Cl_LibraryInside"] = "The library is already inside the {0} folder and is uploaded to the cloud from there.\n\nPick another cloud service or an external drive to get an independent copy.",
+        ["Cl_ConfirmNote"] = "The files are copied to the {0} folder and then uploaded by {0}. The copy uses disk space until you free it up in {0}.",
         // Safety
         ["Verdict_Safe"] = "Safe to delete",
         ["Verdict_Caution"] = "Use caution",

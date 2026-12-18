@@ -146,6 +146,12 @@
                                              BorderBrush="{StaticResource EdgeBrush}" ToolTip="{Binding [St_BackupTip], Source={x:Static local:Loc.I}}"/>
                                     <Button Content="…" Click="OnStBrowseBackup" Margin="6,0,0,0" Padding="8,5"/>
                                 </StackPanel>
+                                <WrapPanel x:Name="StCloudPanel" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding [Cl_Found], Source={x:Static local:Loc.I}}" VerticalAlignment="Center"
+                                               Margin="0,0,8,0" Foreground="{StaticResource SubtleText}"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="StBkCloudNote" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"
+                                           Foreground="{StaticResource SubtleText}"/>
                                 <DockPanel Margin="0,10,0,0">
                                     <Button x:Name="StBackupButton" DockPanel.Dock="Right" Content="{Binding [St_BackupNow], Source={x:Static local:Loc.I}}" Click="OnStBackup" Margin="12,0,0,0"/>
                                     <TextBlock x:Name="StBkText" VerticalAlignment="Center" TextWrapping="Wrap"/>
