@@ -8,6 +8,25 @@
     <Window.Resources>
         <local:SizeConverter x:Key="Size"/>
         <local:ImportTextConverter x:Key="ImText"/>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Dot" TargetType="Ellipse">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Height" Value="12"/>
+            <Setter Property="Margin" Value="0,0,9,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Fill" Value="#BBBBBB"/>
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
         <Style x:Key="RightCell" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
@@ -53,6 +72,90 @@
         </Border>
 
         <TabControl x:Name="Tabs" BorderThickness="0,1,0,0" Padding="0">
+            <!-- Status -->
+            <TabItem Header="{Binding [St_Tab], Source={x:Static local:Loc.I}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#FAFAFA">
+                    <StackPanel Margin="18,14" Width="820" HorizontalAlignment="Left">
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="StRefreshButton" DockPanel.Dock="Right" Content="{Binding [St_Refresh], Source={x:Static local:Loc.I}}" Click="OnStRefresh" Margin="0"
+                                    Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="SemiBold"
+                                    ToolTip="{Binding [St_RefreshTip], Source={x:Static local:Loc.I}}"/>
+                            <TextBlock x:Name="StChecked" VerticalAlignment="Center" Foreground="{StaticResource SubtleText}"/>
+                        </DockPanel>
+
+                        <!-- Bibliotek -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StLibDot" Style="{StaticResource Dot}"/>
+                                    <TextBlock Text="{Binding [St_Library], Source={x:Static local:Loc.I}}" Style="{StaticResource CardTitle}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <TextBox x:Name="StLibraryBox" Width="460" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                             BorderBrush="{StaticResource EdgeBrush}" ToolTip="{Binding [Im_ToTip], Source={x:Static local:Loc.I}}"/>
+                                    <Button Content="…" Click="OnStBrowseLibrary" Margin="6,0,0,0" Padding="8,5"/>
+                                </StackPanel>
+                                <TextBlock x:Name="StLibText" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Nye bilder -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StNewDot" Style="{StaticResource Dot}"/>
+                                    <TextBlock Text="{Binding [St_New], Source={x:Static local:Loc.I}}" Style="{StaticResource CardTitle}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding [St_Watch], Source={x:Static local:Loc.I}}" Margin="0,10,0,4" Foreground="{StaticResource SubtleText}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox x:Name="StWatchBox" Width="460" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                             BorderBrush="{StaticResource EdgeBrush}" ToolTip="{Binding [St_WatchTip], Source={x:Static local:Loc.I}}"/>
+                                    <Button Content="{Binding [Ph_AddFolder], Source={x:Static local:Loc.I}}" Click="OnStBrowseWatch" Margin="6,0,0,0"/>
+                                </StackPanel>
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button x:Name="StImportButton" DockPanel.Dock="Right" Content="{Binding [St_Import], Source={x:Static local:Loc.I}}" Click="OnStImport" IsEnabled="False" Margin="12,0,0,0"/>
+                                    <TextBlock x:Name="StNewText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Duplikater -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StDupDot" Style="{StaticResource Dot}"/>
+                                    <TextBlock Text="{Binding [Ph_TabDup], Source={x:Static local:Loc.I}}" Style="{StaticResource CardTitle}"/>
+                                </StackPanel>
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Right" Content="{Binding [St_OpenDup], Source={x:Static local:Loc.I}}" Click="OnStOpenDup" Margin="12,0,0,0"/>
+                                    <TextBlock x:Name="StDupText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Backup -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StBkDot" Style="{StaticResource Dot}"/>
+                                    <TextBlock Text="{Binding [St_Backup], Source={x:Static local:Loc.I}}" Style="{StaticResource CardTitle}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding [St_BackupTo], Source={x:Static local:Loc.I}}" Margin="0,10,0,4" Foreground="{StaticResource SubtleText}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox x:Name="StBackupBox" Width="460" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                             BorderBrush="{StaticResource EdgeBrush}" ToolTip="{Binding [St_BackupTip], Source={x:Static local:Loc.I}}"/>
+                                    <Button Content="…" Click="OnStBrowseBackup" Margin="6,0,0,0" Padding="8,5"/>
+                                </StackPanel>
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button x:Name="StBackupButton" DockPanel.Dock="Right" Content="{Binding [St_BackupNow], Source={x:Static local:Loc.I}}" Click="OnStBackup" Margin="12,0,0,0"/>
+                                    <TextBlock x:Name="StBkText" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Oversikt -->
             <TabItem Header="{Binding [Ph_TabOverview], Source={x:Static local:Loc.I}}">
                 <DockPanel>

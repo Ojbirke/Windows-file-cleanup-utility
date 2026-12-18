@@ -22,9 +22,13 @@ public partial class PhotoWindow : Window
             ? initialPath : AllDrives();
         UpdateSelectionLabel();
 
-        string library = PhotoSettings.LoadLibrary();
-        ImLibraryBox.Text = library;
-        PreferBox.Text = library;
+        var st = PhotoSettings.Current;
+        StLibraryBox.Text = st.Library;
+        StWatchBox.Text = st.WatchFolders;
+        StBackupBox.Text = st.BackupTarget;
+        ImLibraryBox.Text = st.Library;
+        PreferBox.Text = st.Library;
+        RenderStatus();
     }
 
     private static string AllDrives()
@@ -90,6 +94,15 @@ public partial class PhotoWindow : Window
             var token = _cts.Token;
             _result = await Task.Run(() => PhotoScanner.Scan(roots, findDup, progress, token), token);
             ShowResult(_result);
+            if (findDup)
+            {
+                var st = PhotoSettings.Current;
+                st.LastDupScan = DateTime.Now;
+                st.DupRedundantFiles = _result.RedundantFiles;
+                st.DupRedundantBytes = _result.RedundantBytes;
+                st.Save();
+                RenderStatus();
+            }
             StatusText.Text = string.Format(Loc.T("Ph_Done"), sw.Elapsed.TotalSeconds.ToString("0"));
         }
         catch (OperationCanceledException)
@@ -122,6 +135,16 @@ public partial class PhotoWindow : Window
                 ScanStats.Text = string.Format(Loc.T(p.Phase == "plan" ? "Im_ProgPlan" : "Ph_ProgCompare"),
                     p.BytesDone.ToString("N0"), p.BytesTotal.ToString("N0"));
                 break;
+            case "backupscan":
+                Progress.IsIndeterminate = true;
+                ScanStats.Text = string.Format(Loc.T("Bk_ProgScan"), p.Files.ToString("N0"));
+                break;
+            case "backup":
+                Progress.IsIndeterminate = false;
+                Progress.Maximum = Math.Max(1, p.BytesTotal);
+                Progress.Value = p.BytesDone;
+                ScanStats.Text = string.Format(Loc.T("Bk_ProgCopy"), SizeConverter.Format(p.BytesDone), SizeConverter.Format(p.BytesTotal));
+                break;
             default:   // verify / copy
                 Progress.IsIndeterminate = false;
                 Progress.Maximum = Math.Max(1, p.BytesTotal);
@@ -140,6 +163,9 @@ public partial class PhotoWindow : Window
         ScanButton.IsEnabled = !on;
         StopButton.IsEnabled = on;
         ImPreviewButton.IsEnabled = !on;
+        StRefreshButton.IsEnabled = !on;
+        StBackupButton.IsEnabled = !on;
+        if (on) StImportButton.IsEnabled = false; else RenderStatus();
         ImExecuteButton.IsEnabled = !on && _plan is not null && _plan.Any(i => i.Status == ImportStatus.WillCopy);
         ScanBanner.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (on)
@@ -329,8 +355,241 @@ public partial class PhotoWindow : Window
             _result.RedundantBytes = Math.Max(0, _result.RedundantBytes - removed.Sum(f => f.Size));
             _result.GroupCount = _dups.Select(f => f.Group).Distinct().Count();
             UpdateSummary();
+            var st = PhotoSettings.Current;
+            st.DupRedundantFiles = _result.RedundantFiles;
+            st.DupRedundantBytes = _result.RedundantBytes;
+            st.Save();
+            RenderStatus();
         }
         UpdateSelectionLabel();
+    }
+
+    // ---- Status ----
+
+    private bool _importFromStatus;
+    private string? _backupNote;   // forbigående melding, f.eks. at backupdisken ikke er tilkoblet
+
+    private static readonly System.Windows.Media.Brush DotOk = Brush("#1B8A3A"), DotWarn = Brush("#D98E04"), DotUnknown = Brush("#BBBBBB");
+    private static System.Windows.Media.Brush Brush(string hex)
+    {
+        var b = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(hex)!;
+        b.Freeze();
+        return b;
+    }
+
+    private static string D(DateTime? d) => d?.ToString("dd.MM.yyyy HH:mm") ?? "";
+
+    private void SaveStatusInputs()
+    {
+        var st = PhotoSettings.Current;
+        st.Library = StLibraryBox.Text.Trim();
+        st.WatchFolders = StWatchBox.Text.Trim();
+        st.BackupTarget = StBackupBox.Text.Trim();
+        st.Save();
+        ImLibraryBox.Text = st.Library;
+        if (string.IsNullOrWhiteSpace(PreferBox.Text)) PreferBox.Text = st.Library;
+    }
+
+    private void RenderStatus()
+    {
+        var st = PhotoSettings.Current;
+        StChecked.Text = st.LastCheck is null ? Loc.T("St_NeverChecked") : string.Format(Loc.T("St_Checked"), D(st.LastCheck));
+
+        // Bibliotek
+        if (string.IsNullOrWhiteSpace(st.Library)) { StLibDot.Fill = DotWarn; StLibText.Text = Loc.T("St_LibNone"); }
+        else if (st.LastCheck is null) { StLibDot.Fill = DotUnknown; StLibText.Text = Loc.T("St_NotChecked"); }
+        else
+        {
+            StLibDot.Fill = DotOk;
+            StLibText.Text = string.Format(Loc.T("St_LibInfo"), st.LibraryCount.ToString("N0"), SizeConverter.Format(st.LibraryBytes))
+                + (st.LastImport is null ? "" : "  " + string.Format(Loc.T("St_LastImport"), D(st.LastImport)));
+        }
+
+        // Nye bilder
+        if (string.IsNullOrWhiteSpace(st.WatchFolders)) { StNewDot.Fill = DotUnknown; StNewText.Text = Loc.T("St_NewNoWatch"); }
+        else if (st.NewCount < 0) { StNewDot.Fill = DotUnknown; StNewText.Text = Loc.T("St_NotChecked"); }
+        else if (st.NewCount == 0) { StNewDot.Fill = DotOk; StNewText.Text = Loc.T("St_NewNone"); }
+        else
+        {
+            StNewDot.Fill = DotWarn;
+            StNewText.Text = string.Format(Loc.T("St_NewSome"), st.NewCount.ToString("N0"), SizeConverter.Format(st.NewBytes));
+        }
+        StImportButton.IsEnabled = st.NewCount > 0 && ScanButton.IsEnabled;
+
+        // Duplikater
+        if (st.LastDupScan is null) { StDupDot.Fill = DotUnknown; StDupText.Text = Loc.T("St_DupNever"); }
+        else if (st.DupRedundantFiles == 0) { StDupDot.Fill = DotOk; StDupText.Text = string.Format(Loc.T("St_DupNone"), D(st.LastDupScan)); }
+        else
+        {
+            StDupDot.Fill = DotWarn;
+            StDupText.Text = string.Format(Loc.T("St_DupSome"), st.DupRedundantFiles.ToString("N0"),
+                SizeConverter.Format(st.DupRedundantBytes), D(st.LastDupScan));
+        }
+
+        // Backup
+        if (string.IsNullOrWhiteSpace(st.BackupTarget)) { StBkDot.Fill = DotWarn; StBkText.Text = Loc.T("St_BkNoTarget"); }
+        else
+        {
+            string last = st.LastBackup is null ? Loc.T("St_BkNever") : string.Format(Loc.T("St_BkLast"), D(st.LastBackup));
+            string state = _backupNote ?? (st.BackupMissing < 0 ? Loc.T("St_NotChecked")
+                : st.BackupMissing == 0 ? Loc.T("St_BkComplete")
+                : string.Format(Loc.T("St_BkMissing"), st.BackupMissing.ToString("N0"), SizeConverter.Format(st.BackupMissingBytes)));
+            StBkText.Text = last + "  " + state;
+            bool ok = _backupNote is null && st.BackupMissing == 0 && st.LastBackup is not null;
+            bool unknown = _backupNote is null && st.BackupMissing < 0 && st.LastBackup is not null;
+            StBkDot.Fill = ok ? DotOk : unknown ? DotUnknown : DotWarn;
+        }
+    }
+
+    private void OnStBrowseLibrary(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(StLibraryBox.Text);
+        if (picked is not null) { StLibraryBox.Text = picked; SaveStatusInputs(); RenderStatus(); }
+    }
+
+    private void OnStBrowseBackup(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(StBackupBox.Text);
+        if (picked is not null) { StBackupBox.Text = picked; SaveStatusInputs(); _backupNote = null; RenderStatus(); }
+    }
+
+    private void OnStBrowseWatch(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(null);
+        if (picked is null) return;
+        StWatchBox.Text = string.Join("; ", SplitPaths(StWatchBox.Text).Append(picked).Distinct(StringComparer.OrdinalIgnoreCase));
+        SaveStatusInputs();
+        RenderStatus();
+    }
+
+    /// <summary>Mappene det ses etter nye bilder i: de som finnes, og som ikke ligger inne i biblioteket.</summary>
+    private static List<string> ValidWatchFolders(PhotoSettings st)
+    {
+        string lib = Path.TrimEndingDirectorySeparator(st.Library) + Path.DirectorySeparatorChar;
+        return SplitPaths(st.WatchFolders).Where(Directory.Exists)
+            .Where(w => !(Path.TrimEndingDirectorySeparator(w) + Path.DirectorySeparatorChar).StartsWith(lib, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private async void OnStRefresh(object sender, RoutedEventArgs e)
+    {
+        SaveStatusInputs();
+        var st = PhotoSettings.Current;
+        if (string.IsNullOrWhiteSpace(st.Library) || !Directory.Exists(st.Library))
+        {
+            MessageBox.Show(this, Loc.T("Bk_ErrLibrary"), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var watch = ValidWatchFolders(st);
+        string library = st.Library, backup = st.BackupTarget;
+        _backupNote = null;
+        _cts = new CancellationTokenSource();
+        SetScanning(true);
+        var progress = MakeProgress();
+        try
+        {
+            var token = _cts.Token;
+            string? note = null;
+            await Task.Run(() =>
+            {
+                var lib = PhotoScanner.Scan(new[] { library }, false, progress, token);
+                st.LibraryCount = lib.Files.Count;
+                st.LibraryBytes = lib.TotalBytes;
+
+                if (watch.Count > 0)
+                {
+                    var fresh = PhotoImporter.Plan(watch, library, false, progress, token)
+                        .Where(i => i.Status == ImportStatus.WillCopy).ToList();
+                    st.NewCount = fresh.Count;
+                    st.NewBytes = fresh.Sum(i => i.Size);
+                }
+                else { st.NewCount = -1; st.NewBytes = 0; }
+
+                st.BackupMissing = -1; st.BackupMissingBytes = 0;
+                if (!string.IsNullOrWhiteSpace(backup))
+                {
+                    try
+                    {
+                        var diff = PhotoBackup.Compare(library, backup, progress, token);
+                        st.BackupMissing = diff.ToCopy.Count;
+                        st.BackupMissingBytes = diff.Bytes;
+                    }
+                    catch (ArgumentException ex) { note = Loc.T(ex.Message); }
+                }
+            }, token);
+            _backupNote = note;
+            st.LastCheck = DateTime.Now;
+            st.Save();
+            StatusText.Text = Loc.T("St_Done");
+        }
+        catch (OperationCanceledException) { StatusText.Text = Loc.T("Ph_Stopped"); }
+        catch (Exception ex) { StatusText.Text = ex.Message; }
+        finally { SetScanning(false); }
+    }
+
+    private void OnStImport(object sender, RoutedEventArgs e)
+    {
+        var st = PhotoSettings.Current;
+        ImSourceBox.Text = string.Join("; ", ValidWatchFolders(st));
+        ImLibraryBox.Text = st.Library;
+        ImAlbumCheck.IsChecked = false;
+        Tabs.SelectedIndex = 3;
+        OnImPreview(StImportButton, e);
+    }
+
+    private void OnStOpenDup(object sender, RoutedEventArgs e)
+    {
+        Tabs.SelectedIndex = 2;
+        if (_dups.Count == 0) StatusText.Text = Loc.T("St_DupHint");
+    }
+
+    private async void OnStBackup(object sender, RoutedEventArgs e)
+    {
+        SaveStatusInputs();
+        var st = PhotoSettings.Current;
+        string library = st.Library, target = st.BackupTarget;
+        try { PhotoBackup.Validate(library, target); }
+        catch (ArgumentException ex)
+        {
+            MessageBox.Show(this, Loc.T(ex.Message), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        _backupNote = null;
+        _cts = new CancellationTokenSource();
+        SetScanning(true);
+        var progress = MakeProgress();
+        try
+        {
+            var token = _cts.Token;
+            var diff = await Task.Run(() => PhotoBackup.Compare(library, target, progress, token), token);
+            st.BackupMissing = diff.ToCopy.Count;
+            st.BackupMissingBytes = diff.Bytes;
+            if (diff.ToCopy.Count == 0)
+            {
+                st.LastBackup ??= DateTime.Now;
+                st.Save();
+                StatusText.Text = Loc.T("St_BkComplete");
+                return;
+            }
+
+            string msg = string.Format(Loc.T("Bk_Confirm"), diff.ToCopy.Count.ToString("N0"), SizeConverter.Format(diff.Bytes), target);
+            if (PhotoBackup.SameDrive(library, target)) msg += "\n\n" + Loc.T("Bk_SameDrive");
+            ScanBanner.Visibility = Visibility.Collapsed;
+            if (MessageBox.Show(this, msg, AppLinks.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
+                != MessageBoxResult.Yes) { st.Save(); return; }
+            ScanBanner.Visibility = Visibility.Visible;
+
+            var result = await Task.Run(() => PhotoBackup.Run(diff, progress, token), token);
+            st.BackupMissing = result.Failed;
+            st.BackupMissingBytes = Math.Max(0, diff.Bytes - result.Bytes);
+            if (result.Copied > 0 || result.Failed == 0) st.LastBackup = DateTime.Now;
+            st.Save();
+            StatusText.Text = string.Format(Loc.T("Bk_Done"), result.Copied.ToString("N0"), SizeConverter.Format(result.Bytes))
+                + (result.Failed > 0 ? "  " + string.Format(Loc.T("Ph_Failed"), result.Failed.ToString("N0")) : "");
+        }
+        catch (OperationCanceledException) { st.BackupMissing = -1; st.Save(); StatusText.Text = Loc.T("Ph_Stopped"); }
+        catch (Exception ex) { StatusText.Text = ex.Message; }
+        finally { SetScanning(false); }
     }
 
     // ---- Samle inn ----
@@ -364,10 +623,13 @@ public partial class PhotoWindow : Window
             MessageBox.Show(this, Loc.T(ex.Message), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        PhotoSettings.SaveLibrary(library);
+        PhotoSettings.Current.Library = library;
+        PhotoSettings.Current.Save();
+        StLibraryBox.Text = library;
         if (string.IsNullOrWhiteSpace(PreferBox.Text)) PreferBox.Text = library;
 
         bool asAlbum = ImAlbumCheck.IsChecked == true;
+        _importFromStatus = ReferenceEquals(sender, StImportButton);
         _plan = null;
         ImportGrid.ItemsSource = null;
         ImSummary.Text = "";
@@ -426,6 +688,20 @@ public partial class PhotoWindow : Window
         finally
         {
             ImSummary.Text = ImportSummary(move ? "Im_SumMoved" : "Im_SumCopied");
+            var done = plan.Where(i => i.Status == ImportStatus.Done).ToList();
+            if (done.Count > 0)
+            {
+                var st = PhotoSettings.Current;
+                st.LastImport = DateTime.Now;
+                st.LibraryCount += done.Count;
+                st.LibraryBytes += done.Sum(i => i.Size);
+                // Kom importen fra Status-fanen, vet vi hvor mange som gjenstår; ellers må det sjekkes på nytt.
+                var left = plan.Where(i => i.Status is ImportStatus.WillCopy or ImportStatus.Failed).ToList();
+                st.NewCount = _importFromStatus ? left.Count : -1;
+                st.NewBytes = _importFromStatus ? left.Sum(i => i.Size) : 0;
+                if (st.BackupMissing >= 0) { st.BackupMissing += done.Count; st.BackupMissingBytes += done.Sum(i => i.Size); }
+                st.Save();
+            }
             SetScanning(false);
         }
     }
@@ -454,27 +730,4 @@ public class ImportTextConverter : System.Windows.Data.IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
         => throw new NotSupportedException();
-}
-
-/// <summary>Husker bildebiblioteket mellom øktene (%APPDATA%\Byteroom\photo-library.txt).</summary>
-internal static class PhotoSettings
-{
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Byteroom", "photo-library.txt");
-
-    public static string LoadLibrary()
-    {
-        try { return File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : ""; }
-        catch { return ""; }
-    }
-
-    public static void SaveLibrary(string library)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, library);
-        }
-        catch { /* ikke kritisk */ }
-    }
 }
