@@ -1,0 +1,139 @@
+<Window x:Class="Byteroom.CullWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Byteroom"
+        Title="{Binding [Cu_Title], Source={x:Static local:Loc.I}}"
+        Width="1280" Height="820" MinWidth="820" MinHeight="520"
+        WindowStartupLocation="CenterOwner" WindowState="Maximized"
+        Background="#1B1B1B" Foreground="#E6E6E6" FontSize="13"
+        PreviewKeyDown="OnKey" Closing="OnClosing">
+    <Window.Resources>
+        <Style x:Key="DarkButton" TargetType="Button">
+            <Setter Property="Background" Value="#333333"/>
+            <Setter Property="Foreground" Value="#E6E6E6"/>
+            <Setter Property="BorderBrush" Value="#4A4A4A"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#8A8A8A"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Topplinje -->
+        <Border DockPanel.Dock="Top" Background="#262626" Padding="12,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="KeepButton" Style="{StaticResource DarkButton}" Click="OnKeepClick"
+                            Content="{Binding [Cu_BtnKeep], Source={x:Static local:Loc.I}}"/>
+                    <Button x:Name="RejectButton" Style="{StaticResource DarkButton}" Click="OnRejectClick"
+                            Content="{Binding [Cu_BtnReject], Source={x:Static local:Loc.I}}"/>
+                    <Button x:Name="BestButton" Style="{StaticResource DarkButton}" Click="OnBestClick"
+                            Content="{Binding [Cu_BtnBest], Source={x:Static local:Loc.I}}"
+                            ToolTip="{Binding [Cu_BtnBestTip], Source={x:Static local:Loc.I}}"/>
+                    <Button x:Name="ZoomButton" Style="{StaticResource DarkButton}" Click="OnZoomClick"
+                            Content="{Binding [Cu_BtnZoom], Source={x:Static local:Loc.I}}"/>
+                    <Button x:Name="QuarantineButton" Style="{StaticResource DarkButton}" Click="OnQuarantine" Margin="24,0,0,0"
+                            Background="#7A1F1F" BorderBrush="#A33A3A" IsEnabled="False"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="PosText" FontWeight="SemiBold" FontSize="15" MinWidth="90"/>
+                    <Border x:Name="SeriesBadge" Background="#3A4A6A" CornerRadius="10" Padding="10,2" Margin="8,0,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="SeriesText"/>
+                    </Border>
+                    <TextBlock x:Name="CountText" Margin="18,0,0,0" Foreground="#A8A8A8" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Hjelpelinje -->
+        <Border DockPanel.Dock="Bottom" Background="#262626" Padding="12,5">
+            <DockPanel>
+                <TextBlock x:Name="InfoText" DockPanel.Dock="Right" Foreground="#A8A8A8"/>
+                <TextBlock Text="{Binding [Cu_Keys], Source={x:Static local:Loc.I}}" Foreground="#8A8A8A" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Filmstripe -->
+        <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="96" Background="#141414" BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                 Focusable="False" SelectionChanged="OnStripSelection">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Sel" BorderThickness="2" BorderBrush="Transparent" Padding="1">
+                                    <ContentPresenter/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Sel" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Width="98" Height="70">
+                        <Border x:Name="Bg" Background="#1E1E1E"/>
+                        <Image Source="{Binding Thumb}" Stretch="Uniform" Margin="2,2,2,6"/>
+                        <Border x:Name="MarkBar" Height="4" VerticalAlignment="Bottom" Background="Transparent"/>
+                        <Border x:Name="Dim" Background="#99000000" Visibility="Collapsed"/>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding AltSeries}" Value="True"><Setter TargetName="Bg" Property="Background" Value="#2B2B2B"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Mark}" Value="Keep"><Setter TargetName="MarkBar" Property="Background" Value="#2EA043"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Mark}" Value="Reject">
+                            <Setter TargetName="MarkBar" Property="Background" Value="#D93025"/>
+                            <Setter TargetName="Dim" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Bildet -->
+        <Grid x:Name="Stage" Background="#1B1B1B" ClipToBounds="True">
+            <Image x:Name="FitImage" Stretch="Uniform" StretchDirection="DownOnly" Margin="8"
+                   RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="OnFitClick" Cursor="Hand"/>
+            <ScrollViewer x:Name="ZoomScroll" Visibility="Collapsed" Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                          PreviewMouseLeftButtonDown="OnZoomDown" PreviewMouseMove="OnZoomMove" PreviewMouseLeftButtonUp="OnZoomUp"
+                          PreviewMouseWheel="OnZoomWheel" Cursor="SizeAll">
+                <Image x:Name="ZoomImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+            </ScrollViewer>
+
+            <Border x:Name="MarkBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20" Padding="14,6" CornerRadius="4" Visibility="Collapsed">
+                <TextBlock x:Name="MarkText" FontWeight="Bold" FontSize="16" Foreground="White"/>
+            </Border>
+            <Border x:Name="ZoomBadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20" Padding="10,4" CornerRadius="4"
+                    Background="#AA000000" Visibility="Collapsed">
+                <TextBlock x:Name="ZoomText" Foreground="#E6E6E6"/>
+            </Border>
+            <TextBlock x:Name="CenterText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="#A8A8A8"
+                       TextAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>
+        </Grid>
+    </DockPanel>
+</Window>

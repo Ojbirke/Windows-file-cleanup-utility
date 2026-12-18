@@ -31,6 +31,8 @@ public partial class PhotoWindow : Window
         PreferBox.Text = st.Library;
         BuildCloudButtons();
         RenderStatus();
+        CuFolderBox.Text = st.CullFolder;
+        CuSubCheck.IsChecked = st.CullSubfolders;
     }
 
     private static string AllDrives()
@@ -443,6 +445,29 @@ public partial class PhotoWindow : Window
             StBkDot.Fill = ok ? DotOk : unknown ? DotUnknown : DotWarn;
         }
         RenderCloudNote(st);
+    }
+
+    // ---- Utvalg ----
+
+    private void OnCuBrowse(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(CuFolderBox.Text);
+        if (picked is not null) CuFolderBox.Text = picked;
+    }
+
+    private void OnCuStart(object sender, RoutedEventArgs e)
+    {
+        string folder = CuFolderBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            MessageBox.Show(this, Loc.T("Cu_ErrFolder"), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var st = PhotoSettings.Current;
+        st.CullFolder = folder;
+        st.CullSubfolders = CuSubCheck.IsChecked == true;
+        st.Save();
+        new CullWindow(folder, st.CullSubfolders) { Owner = this }.Show();
     }
 
     // ---- Skymapper ----

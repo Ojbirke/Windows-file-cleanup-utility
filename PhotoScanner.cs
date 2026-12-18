@@ -85,6 +85,9 @@ public static class PhotoScanner
 
     private static readonly Dictionary<string, PhotoKind> Kinds = Build();
 
+    /// <summary>Slår opp filtypen (med punktum). False hvis det ikke er et bilde eller en video.</summary>
+    public static bool TryKind(string extension, out PhotoKind kind) => Kinds.TryGetValue(extension, out kind);
+
     private static Dictionary<string, PhotoKind> Build()
     {
         var d = new Dictionary<string, PhotoKind>(StringComparer.OrdinalIgnoreCase);

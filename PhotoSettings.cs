@@ -14,6 +14,10 @@ public class PhotoSettings
     public string WatchFolders { get; set; } = "";
     public string BackupTarget { get; set; } = "";
 
+    /// <summary>Mappen som sist ble åpnet i utvalgsvisningen.</summary>
+    public string CullFolder { get; set; } = "";
+    public bool CullSubfolders { get; set; }
+
     public DateTime? LastCheck { get; set; }
     public int LibraryCount { get; set; }
     public long LibraryBytes { get; set; }
