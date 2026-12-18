@@ -12,6 +12,7 @@ public partial class PhotoWindow : Window
     private readonly ObservableCollection<PhotoFile> _dups = new();
     private CancellationTokenSource? _cts;
     private PhotoScanResult? _result;
+    private bool _searchedDuplicates;
     private bool _bulk;   // undertrykk teller-oppdatering mens mange kryss endres
 
     public PhotoWindow(string? initialPath = null)
@@ -79,6 +80,7 @@ public partial class PhotoWindow : Window
         }
 
         bool findDup = DupCheck.IsChecked == true;
+        _searchedDuplicates = findDup;
         _dups.Clear();
         FolderGrid.ItemsSource = null;
         _result = null;
@@ -196,8 +198,8 @@ public partial class PhotoWindow : Window
         var r = _result;
         SummaryLine.Text = string.Format(Loc.T("Ph_Summary"), r.Files.Count.ToString("N0"),
             SizeConverter.Format(r.TotalBytes), r.Folders.Count.ToString("N0"));
-        string dup = r.GroupCount == 0
-            ? Loc.T("Ph_SummaryNoDup")
+        string dup = !_searchedDuplicates ? Loc.T("Ph_SummaryNotSearched")
+            : r.GroupCount == 0 ? Loc.T("Ph_SummaryNoDup")
             : string.Format(Loc.T("Ph_SummaryDup"), r.GroupCount.ToString("N0"), r.RedundantFiles.ToString("N0"),
                 SizeConverter.Format(r.RedundantBytes));
         if (r.CloudOnlyCount > 0)
