@@ -1,0 +1,149 @@
+<Window x:Class="Byteroom.PhotoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Byteroom"
+        Title="{Binding [Ph_Title], Source={x:Static local:Loc.I}}" Height="720" Width="1180"
+        WindowStartupLocation="CenterOwner" Background="White" Icon="icon.ico">
+
+    <Window.Resources>
+        <local:SizeConverter x:Key="Size"/>
+        <Style x:Key="RightCell" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Verktøylinje -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource ChromeBrush}"
+                BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding [Ph_SearchIn], Source={x:Static local:Loc.I}}" VerticalAlignment="Center"
+                           Margin="0,0,6,0" Foreground="{StaticResource SubtleText}"/>
+                <TextBox x:Name="RootsBox" Width="380" Height="30" VerticalContentAlignment="Center" Padding="6,0"
+                         BorderBrush="{StaticResource EdgeBrush}"
+                         ToolTip="{Binding [Ph_RootsTip], Source={x:Static local:Loc.I}}"/>
+                <Button Content="{Binding [Ph_AddFolder], Source={x:Static local:Loc.I}}" Click="OnAddFolder" Margin="6,0,6,0"/>
+                <Button Content="{Binding [Ph_AllDrives], Source={x:Static local:Loc.I}}" Click="OnAllDrives" Margin="0,0,12,0"/>
+                <CheckBox x:Name="DupCheck" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0"
+                          Content="{Binding [Ph_FindDup], Source={x:Static local:Loc.I}}"/>
+                <Button x:Name="ScanButton" Content="{Binding [Btn_Scan], Source={x:Static local:Loc.I}}" Click="OnScan"
+                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="SemiBold"/>
+                <Button x:Name="StopButton" Content="{Binding [Btn_Stop], Source={x:Static local:Loc.I}}" Click="OnStop" IsEnabled="False"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Fremdrift -->
+        <Border x:Name="ScanBanner" DockPanel.Dock="Top" Visibility="Collapsed"
+                Background="#EAF3FB" BorderBrush="#CBE0F2" BorderThickness="0,0,0,1" Padding="12,8">
+            <StackPanel>
+                <TextBlock x:Name="ScanStats" FontWeight="SemiBold" Foreground="#0B4A82" Margin="0,0,0,6"/>
+                <ProgressBar x:Name="Progress" Height="6" IsIndeterminate="True"
+                             Foreground="{StaticResource AccentBrush}" Background="#D5E7F6" BorderThickness="0"/>
+                <TextBlock x:Name="ScanCurrent" FontSize="11" Foreground="#4A6A88" Margin="0,4,0,0"
+                           TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Statuslinje -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource ChromeBrush}"
+                BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,1,0,0" Padding="10,5">
+            <TextBlock x:Name="StatusText" Text="{Binding [Ph_Ready], Source={x:Static local:Loc.I}}"/>
+        </Border>
+
+        <TabControl x:Name="Tabs" BorderThickness="0,1,0,0" Padding="0">
+            <!-- Oversikt -->
+            <TabItem Header="{Binding [Ph_TabOverview], Source={x:Static local:Loc.I}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="14,12" Background="#FAFAFA"
+                            BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock x:Name="SummaryLine" FontSize="15" FontWeight="SemiBold"
+                                       Text="{Binding [Ph_SummaryEmpty], Source={x:Static local:Loc.I}}"/>
+                            <TextBlock x:Name="SummaryDup" Margin="0,4,0,0" Foreground="{StaticResource SubtleText}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid x:Name="FolderGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              BorderThickness="0" RowHeaderWidth="0" HorizontalGridLinesBrush="#F0F0F0"
+                              MouseDoubleClick="OnFolderDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding [Col_Folder], Source={x:Static local:Loc.I}}" Binding="{Binding Folder}" Width="*"/>
+                            <DataGridTextColumn Header="{Binding [Ph_ColCount], Source={x:Static local:Loc.I}}" Binding="{Binding Count, StringFormat=N0}" Width="80" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Col_Size], Source={x:Static local:Loc.I}}" Binding="{Binding Size, Converter={StaticResource Size}}" SortMemberPath="Size" Width="100" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="RAW" Binding="{Binding Raw, StringFormat=N0}" Width="70" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Ph_ColVideo], Source={x:Static local:Loc.I}}" Binding="{Binding Video, StringFormat=N0}" Width="70" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Ph_ColCloud], Source={x:Static local:Loc.I}}" Binding="{Binding CloudOnly, StringFormat=N0}" Width="100" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Ph_ColCopies], Source={x:Static local:Loc.I}}" Binding="{Binding CopiesElsewhere, StringFormat=N0}" Width="130" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="%" Binding="{Binding CopyPercent}" Width="50" ElementStyle="{StaticResource RightCell}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Duplikater -->
+            <TabItem Header="{Binding [Ph_TabDup], Source={x:Static local:Loc.I}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="10,8" Background="#FAFAFA"
+                            BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <TextBlock x:Name="SelLabel" VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold"/>
+                                <Button Content="{Binding [Ph_Quarantine], Source={x:Static local:Loc.I}}" Click="OnQuarantine"
+                                        Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="SemiBold"
+                                        ToolTip="{Binding [Ph_QuarantineTip], Source={x:Static local:Loc.I}}"/>
+                                <Button Content="{Binding [Ph_Recycle], Source={x:Static local:Loc.I}}" Click="OnRecycle" Margin="0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding [Ph_Prefer], Source={x:Static local:Loc.I}}" VerticalAlignment="Center"
+                                           Margin="0,0,6,0" Foreground="{StaticResource SubtleText}"/>
+                                <TextBox x:Name="PreferBox" Width="240" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                         BorderBrush="{StaticResource EdgeBrush}"
+                                         ToolTip="{Binding [Ph_PreferTip], Source={x:Static local:Loc.I}}"/>
+                                <Button Content="…" Click="OnBrowsePrefer" Margin="6,0,12,0" Padding="8,5"/>
+                                <Button Content="{Binding [Ph_AutoSelect], Source={x:Static local:Loc.I}}" Click="OnAutoSelect"/>
+                                <Button Content="{Binding [Ph_ClearSel], Source={x:Static local:Loc.I}}" Click="OnClearSelection"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <DataGrid x:Name="DupGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                              SelectionMode="Extended" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              BorderThickness="0" RowHeaderWidth="0" HorizontalGridLinesBrush="#F0F0F0"
+                              EnableRowVirtualization="True" MouseDoubleClick="OnDupDoubleClick">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AltRow}" Value="True">
+                                        <Setter Property="Background" Value="#F4F8FC"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{Binding [Ctx_Open], Source={x:Static local:Loc.I}}" Click="OnDupOpen"/>
+                                <MenuItem Header="{Binding [Ph_CtxMark], Source={x:Static local:Loc.I}}" Click="OnMarkSelected"/>
+                                <MenuItem Header="{Binding [Ph_CtxUnmark], Source={x:Static local:Loc.I}}" Click="OnUnmarkSelected"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{Binding [Ph_ColRemove], Source={x:Static local:Loc.I}}" Width="60" SortMemberPath="Remove">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  IsChecked="{Binding Remove, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{Binding [Ph_ColGroup], Source={x:Static local:Loc.I}}" Binding="{Binding Group}" IsReadOnly="True" Width="70" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Col_Name], Source={x:Static local:Loc.I}}" Binding="{Binding Name}" IsReadOnly="True" Width="220"/>
+                            <DataGridTextColumn Header="{Binding [Col_Size], Source={x:Static local:Loc.I}}" Binding="{Binding Size, Converter={StaticResource Size}}" SortMemberPath="Size" IsReadOnly="True" Width="100" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Col_Modified], Source={x:Static local:Loc.I}}" Binding="{Binding Modified, StringFormat=dd.MM.yyyy HH:mm}" IsReadOnly="True" Width="130"/>
+                            <DataGridTextColumn Header="{Binding [Col_Folder], Source={x:Static local:Loc.I}}" Binding="{Binding Directory}" IsReadOnly="True" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

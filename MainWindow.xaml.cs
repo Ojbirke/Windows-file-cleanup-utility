@@ -22,6 +22,27 @@ public partial class MainWindow : Window
         InitializeComponent();
         Grid.ItemsSource = _items;
         LoadDrives();
+        // Snarvei: «Byteroom.exe --photos» åpner bildemodulen direkte.
+        if (Environment.GetCommandLineArgs().Contains("--photos", StringComparer.OrdinalIgnoreCase))
+            Loaded += (_, _) => OnOpenPhotos(this, new RoutedEventArgs());
+    }
+
+    // ---- Bildemodul ----
+
+    private PhotoWindow? _photoWindow;
+
+    private void OnOpenPhotos(object sender, RoutedEventArgs e)
+    {
+        if (_photoWindow is { IsLoaded: true })
+        {
+            _photoWindow.Activate();
+            return;
+        }
+        // Start i valgt mappe hvis brukeren har pekt på en; ellers alle disker.
+        string path = PathBox.Text.Trim();
+        bool isDriveRoot = path.Length > 0 && Path.GetPathRoot(path) == path;
+        _photoWindow = new PhotoWindow(isDriveRoot ? null : path) { Owner = this };
+        _photoWindow.Show();
     }
 
     // ---- Diskliste ----
