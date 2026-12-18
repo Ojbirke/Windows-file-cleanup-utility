@@ -21,6 +21,10 @@ public partial class PhotoWindow : Window
         RootsBox.Text = !string.IsNullOrWhiteSpace(initialPath) && Directory.Exists(initialPath)
             ? initialPath : AllDrives();
         UpdateSelectionLabel();
+
+        string library = PhotoSettings.LoadLibrary();
+        ImLibraryBox.Text = library;
+        PreferBox.Text = library;
     }
 
     private static string AllDrives()
@@ -79,29 +83,7 @@ public partial class PhotoWindow : Window
         SetScanning(true);
         var sw = Stopwatch.StartNew();
 
-        var progress = new Progress<PhotoProgress>(p =>
-        {
-            switch (p.Phase)
-            {
-                case "find":
-                    Progress.IsIndeterminate = true;
-                    ScanStats.Text = string.Format(Loc.T("Ph_ProgFind"), p.Folders.ToString("N0"), p.Files.ToString("N0"));
-                    break;
-                case "compare":
-                    Progress.IsIndeterminate = false;
-                    Progress.Maximum = Math.Max(1, p.BytesTotal);
-                    Progress.Value = p.BytesDone;
-                    ScanStats.Text = string.Format(Loc.T("Ph_ProgCompare"), p.BytesDone.ToString("N0"), p.BytesTotal.ToString("N0"));
-                    break;
-                default:
-                    Progress.IsIndeterminate = false;
-                    Progress.Maximum = Math.Max(1, p.BytesTotal);
-                    Progress.Value = p.BytesDone;
-                    ScanStats.Text = string.Format(Loc.T("Ph_ProgVerify"), SizeConverter.Format(p.BytesDone), SizeConverter.Format(p.BytesTotal));
-                    break;
-            }
-            ScanCurrent.Text = p.Current;
-        });
+        var progress = MakeProgress();
 
         try
         {
@@ -124,12 +106,41 @@ public partial class PhotoWindow : Window
         }
     }
 
+    private Progress<PhotoProgress> MakeProgress() => new(p =>
+    {
+        switch (p.Phase)
+        {
+            case "find":
+                Progress.IsIndeterminate = true;
+                ScanStats.Text = string.Format(Loc.T("Ph_ProgFind"), p.Folders.ToString("N0"), p.Files.ToString("N0"));
+                break;
+            case "compare":
+            case "plan":
+                Progress.IsIndeterminate = false;
+                Progress.Maximum = Math.Max(1, p.BytesTotal);
+                Progress.Value = p.BytesDone;
+                ScanStats.Text = string.Format(Loc.T(p.Phase == "plan" ? "Im_ProgPlan" : "Ph_ProgCompare"),
+                    p.BytesDone.ToString("N0"), p.BytesTotal.ToString("N0"));
+                break;
+            default:   // verify / copy
+                Progress.IsIndeterminate = false;
+                Progress.Maximum = Math.Max(1, p.BytesTotal);
+                Progress.Value = p.BytesDone;
+                ScanStats.Text = string.Format(Loc.T(p.Phase == "copy" ? "Im_ProgCopy" : "Ph_ProgVerify"),
+                    SizeConverter.Format(p.BytesDone), SizeConverter.Format(p.BytesTotal));
+                break;
+        }
+        ScanCurrent.Text = p.Current;
+    });
+
     private void OnStop(object sender, RoutedEventArgs e) => _cts?.Cancel();
 
     private void SetScanning(bool on)
     {
         ScanButton.IsEnabled = !on;
         StopButton.IsEnabled = on;
+        ImPreviewButton.IsEnabled = !on;
+        ImExecuteButton.IsEnabled = !on && _plan is not null && _plan.Any(i => i.Status == ImportStatus.WillCopy);
         ScanBanner.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (on)
         {
@@ -320,5 +331,150 @@ public partial class PhotoWindow : Window
             UpdateSummary();
         }
         UpdateSelectionLabel();
+    }
+
+    // ---- Samle inn ----
+
+    private List<ImportItem>? _plan;
+
+    private void OnImBrowseSource(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(null);
+        if (picked is null) return;
+        var cur = SplitPaths(ImSourceBox.Text);
+        ImSourceBox.Text = string.Join("; ", cur.Append(picked).Distinct(StringComparer.OrdinalIgnoreCase));
+    }
+
+    private void OnImBrowseLibrary(object sender, RoutedEventArgs e)
+    {
+        var picked = PickFolder(ImLibraryBox.Text);
+        if (picked is not null) ImLibraryBox.Text = picked;
+    }
+
+    private static List<string> SplitPaths(string text)
+        => text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    private async void OnImPreview(object sender, RoutedEventArgs e)
+    {
+        var sources = SplitPaths(ImSourceBox.Text);
+        string library = ImLibraryBox.Text.Trim();
+        try { PhotoImporter.Validate(sources, library); }
+        catch (ArgumentException ex)
+        {
+            MessageBox.Show(this, Loc.T(ex.Message), AppLinks.AppName, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        PhotoSettings.SaveLibrary(library);
+        if (string.IsNullOrWhiteSpace(PreferBox.Text)) PreferBox.Text = library;
+
+        bool asAlbum = ImAlbumCheck.IsChecked == true;
+        _plan = null;
+        ImportGrid.ItemsSource = null;
+        ImSummary.Text = "";
+        _cts = new CancellationTokenSource();
+        SetScanning(true);
+        var progress = MakeProgress();
+        try
+        {
+            var token = _cts.Token;
+            _plan = await Task.Run(() => PhotoImporter.Plan(sources, library, asAlbum, progress, token), token);
+            // Det som skal kopieres vises først
+            ImportGrid.ItemsSource = _plan.OrderBy(i => i.Status).ToList();
+            ImSummary.Text = ImportSummary("Im_SumPlan");
+            StatusText.Text = Loc.T("Im_PlanDone");
+        }
+        catch (OperationCanceledException) { StatusText.Text = Loc.T("Ph_Stopped"); }
+        catch (Exception ex) { StatusText.Text = ex.Message; }
+        finally { SetScanning(false); }
+    }
+
+    private string ImportSummary(string key)
+    {
+        if (_plan is null) return "";
+        int C(ImportStatus s) => _plan.Count(i => i.Status == s);
+        var active = _plan.Where(i => i.Status is ImportStatus.WillCopy or ImportStatus.Done).ToList();
+        string text = string.Format(Loc.T(key), active.Count.ToString("N0"), SizeConverter.Format(active.Sum(i => i.Size)),
+            C(ImportStatus.Duplicate).ToString("N0"));
+        if (C(ImportStatus.CloudOnly) > 0) text += "  " + string.Format(Loc.T("Im_SumCloud"), C(ImportStatus.CloudOnly).ToString("N0"));
+        if (C(ImportStatus.Failed) > 0) text += "  " + string.Format(Loc.T("Im_SumFailed"), C(ImportStatus.Failed).ToString("N0"));
+        return text;
+    }
+
+    private async void OnImExecute(object sender, RoutedEventArgs e)
+    {
+        if (_plan is null) return;
+        var todo = _plan.Where(i => i.Status == ImportStatus.WillCopy).ToList();
+        if (todo.Count == 0) return;
+        bool move = ImMoveCheck.IsChecked == true;
+        string msg = string.Format(Loc.T(move ? "Im_ConfirmMove" : "Im_ConfirmCopy"), todo.Count.ToString("N0"),
+            SizeConverter.Format(todo.Sum(i => i.Size)), ImLibraryBox.Text.Trim());
+        if (MessageBox.Show(this, msg, AppLinks.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
+            != MessageBoxResult.Yes) return;
+
+        _cts = new CancellationTokenSource();
+        SetScanning(true);
+        var progress = MakeProgress();
+        var plan = _plan;
+        try
+        {
+            var token = _cts.Token;
+            await Task.Run(() => PhotoImporter.Execute(plan, move, progress, token), token);
+            StatusText.Text = Loc.T("Im_ExecDone");
+        }
+        catch (OperationCanceledException) { StatusText.Text = Loc.T("Ph_Stopped"); }
+        catch (Exception ex) { StatusText.Text = ex.Message; }
+        finally
+        {
+            ImSummary.Text = ImportSummary(move ? "Im_SumMoved" : "Im_SumCopied");
+            SetScanning(false);
+        }
+    }
+
+    private void OnImportDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (ImportGrid.SelectedItem is not ImportItem i) return;
+        string path = File.Exists(i.Source) ? i.Source : i.Target;
+        try
+        {
+            if (File.Exists(path))
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
+        }
+        catch { /* ignorer */ }
+    }
+}
+
+/// <summary>Oversetter status- og datokilde-koder fra importplanen til tekst i valgt språk.</summary>
+public class ImportTextConverter : System.Windows.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    {
+        string code = value?.ToString() ?? "";
+        return code.Length == 0 ? "" : Loc.T(parameter + code);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+/// <summary>Husker bildebiblioteket mellom øktene (%APPDATA%\Byteroom\photo-library.txt).</summary>
+internal static class PhotoSettings
+{
+    private static string FilePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Byteroom", "photo-library.txt");
+
+    public static string LoadLibrary()
+    {
+        try { return File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : ""; }
+        catch { return ""; }
+    }
+
+    public static void SaveLibrary(string library)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath, library);
+        }
+        catch { /* ikke kritisk */ }
     }
 }

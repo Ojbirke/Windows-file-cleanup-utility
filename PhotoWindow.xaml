@@ -7,6 +7,7 @@
 
     <Window.Resources>
         <local:SizeConverter x:Key="Size"/>
+        <local:ImportTextConverter x:Key="ImText"/>
         <Style x:Key="RightCell" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
@@ -140,6 +141,65 @@
                             <DataGridTextColumn Header="{Binding [Col_Size], Source={x:Static local:Loc.I}}" Binding="{Binding Size, Converter={StaticResource Size}}" SortMemberPath="Size" IsReadOnly="True" Width="100" ElementStyle="{StaticResource RightCell}"/>
                             <DataGridTextColumn Header="{Binding [Col_Modified], Source={x:Static local:Loc.I}}" Binding="{Binding Modified, StringFormat=dd.MM.yyyy HH:mm}" IsReadOnly="True" Width="130"/>
                             <DataGridTextColumn Header="{Binding [Col_Folder], Source={x:Static local:Loc.I}}" Binding="{Binding Directory}" IsReadOnly="True" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Samle inn -->
+            <TabItem Header="{Binding [Im_Tab], Source={x:Static local:Loc.I}}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="10,8" Background="#FAFAFA"
+                            BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="{Binding [Im_From], Source={x:Static local:Loc.I}}" VerticalAlignment="Center"
+                                           Margin="0,0,6,0" Foreground="{StaticResource SubtleText}"/>
+                                <TextBox x:Name="ImSourceBox" Width="330" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                         BorderBrush="{StaticResource EdgeBrush}"
+                                         ToolTip="{Binding [Im_FromTip], Source={x:Static local:Loc.I}}"/>
+                                <Button Content="{Binding [Ph_AddFolder], Source={x:Static local:Loc.I}}" Click="OnImBrowseSource" Margin="6,0,18,0"/>
+                                <TextBlock Text="{Binding [Im_To], Source={x:Static local:Loc.I}}" VerticalAlignment="Center"
+                                           Margin="0,0,6,0" Foreground="{StaticResource SubtleText}"/>
+                                <TextBox x:Name="ImLibraryBox" Width="260" Height="28" VerticalContentAlignment="Center" Padding="6,0"
+                                         BorderBrush="{StaticResource EdgeBrush}"
+                                         ToolTip="{Binding [Im_ToTip], Source={x:Static local:Loc.I}}"/>
+                                <Button Content="…" Click="OnImBrowseLibrary" Margin="6,0,0,0" Padding="8,5"/>
+                            </StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="ImPreviewButton" Content="{Binding [Im_Preview], Source={x:Static local:Loc.I}}" Click="OnImPreview"
+                                            ToolTip="{Binding [Im_PreviewTip], Source={x:Static local:Loc.I}}"/>
+                                    <Button x:Name="ImExecuteButton" Content="{Binding [Im_Execute], Source={x:Static local:Loc.I}}" Click="OnImExecute"
+                                            IsEnabled="False" Margin="0"
+                                            Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ImAlbumCheck" VerticalAlignment="Center" Margin="0,0,18,0"
+                                              Content="{Binding [Im_Album], Source={x:Static local:Loc.I}}"
+                                              ToolTip="{Binding [Im_AlbumTip], Source={x:Static local:Loc.I}}"/>
+                                    <CheckBox x:Name="ImMoveCheck" VerticalAlignment="Center" Margin="0,0,18,0"
+                                              Content="{Binding [Im_Move], Source={x:Static local:Loc.I}}"
+                                              ToolTip="{Binding [Im_MoveTip], Source={x:Static local:Loc.I}}"/>
+                                    <TextBlock x:Name="ImSummary" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid x:Name="ImportGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Extended" GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              BorderThickness="0" RowHeaderWidth="0" HorizontalGridLinesBrush="#F0F0F0"
+                              EnableRowVirtualization="True" MouseDoubleClick="OnImportDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding [Im_ColStatus], Source={x:Static local:Loc.I}}" Width="150" SortMemberPath="Status"
+                                                Binding="{Binding Status, Converter={StaticResource ImText}, ConverterParameter=Im_S_}"/>
+                            <DataGridTextColumn Header="{Binding [Col_Name], Source={x:Static local:Loc.I}}" Binding="{Binding Name}" Width="200"/>
+                            <DataGridTextColumn Header="{Binding [Col_Size], Source={x:Static local:Loc.I}}" Binding="{Binding Size, Converter={StaticResource Size}}" SortMemberPath="Size" Width="90" ElementStyle="{StaticResource RightCell}"/>
+                            <DataGridTextColumn Header="{Binding [Im_ColDate], Source={x:Static local:Loc.I}}" Binding="{Binding Taken, StringFormat=dd.MM.yyyy}" Width="90"/>
+                            <DataGridTextColumn Header="{Binding [Im_ColDateSrc], Source={x:Static local:Loc.I}}" Width="100" SortMemberPath="DateSource"
+                                                Binding="{Binding DateSource, Converter={StaticResource ImText}, ConverterParameter=Im_D_}"/>
+                            <DataGridTextColumn Header="{Binding [Im_ColTarget], Source={x:Static local:Loc.I}}" Binding="{Binding Target}" Width="*"/>
+                            <DataGridTextColumn Header="{Binding [Im_ColFrom], Source={x:Static local:Loc.I}}" Binding="{Binding SourceFolder}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

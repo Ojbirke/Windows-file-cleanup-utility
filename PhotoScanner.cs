@@ -219,7 +219,7 @@ public static class PhotoScanner
         result.GroupCount = group;
     }
 
-    private static string PartialHash(string path, long size)
+    internal static string PartialHash(string path, long size)
     {
         using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.SequentialScan);
         using var md5 = MD5.Create();
@@ -236,7 +236,7 @@ public static class PhotoScanner
         return Convert.ToHexString(md5.Hash!);
     }
 
-    private static string FullHash(string path, CancellationToken ct)
+    internal static string FullHash(string path, CancellationToken ct)
     {
         using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan);
         using var sha = SHA256.Create();
