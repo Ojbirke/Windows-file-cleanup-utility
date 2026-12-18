@@ -62,11 +62,36 @@
             </StackPanel>
         </Border>
 
+        <!-- Oppdatering -->
+        <Border x:Name="UpdateBanner" DockPanel.Dock="Top" Visibility="Collapsed" Background="#EAF3FF"
+                BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,0,0,1" Padding="12,7">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <CheckBox x:Name="UpdateAutoCheck" VerticalAlignment="Center" Margin="0,0,14,0" Checked="OnUpdateAutoToggle" Unchecked="OnUpdateAutoToggle"
+                              Content="{Binding [Up_Auto], Source={x:Static local:Loc.I}}"
+                              ToolTip="{Binding [Up_AutoTip], Source={x:Static local:Loc.I}}"/>
+                    <Button x:Name="UpdateNotesButton" Content="{Binding [Up_Notes], Source={x:Static local:Loc.I}}" Click="OnUpdateNotes" Margin="0,0,6,0"/>
+                    <Button x:Name="UpdateNowButton" Content="{Binding [Up_Now], Source={x:Static local:Loc.I}}" Click="OnUpdateNow" Margin="0,0,6,0"
+                            Background="{StaticResource AccentBrush}" Foreground="White" FontWeight="SemiBold"/>
+                    <Button x:Name="UpdateCloseButton" Content="✕" Click="OnUpdateClose" Margin="0" Padding="8,3"
+                            ToolTip="{Binding [Up_Later], Source={x:Static local:Loc.I}}"/>
+                </StackPanel>
+                <ProgressBar x:Name="UpdateProgress" DockPanel.Dock="Right" Width="160" Height="8" Margin="0,0,14,0"
+                             Minimum="0" Maximum="1" Visibility="Collapsed" VerticalAlignment="Center"/>
+                <TextBlock x:Name="UpdateText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
         <!-- Statuslinje nederst -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource ChromeBrush}"
                 BorderBrush="{StaticResource EdgeBrush}" BorderThickness="0,1,0,0" Padding="10,5">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock x:Name="VersionText" VerticalAlignment="Center" Foreground="{StaticResource SubtleText}" Margin="0,0,8,0"/>
+                    <TextBlock VerticalAlignment="Center">
+                        <Hyperlink Click="OnCheckUpdate" TextDecorations="{x:Null}" Foreground="{StaticResource SubtleText}"><Run Text="{Binding [Up_Check], Source={x:Static local:Loc.I}, Mode=OneWay}"/></Hyperlink>
+                    </TextBlock>
+                    <TextBlock Text="·" Margin="8,0" Foreground="{StaticResource SubtleText}" VerticalAlignment="Center"/>
                     <TextBlock VerticalAlignment="Center">
                         <Hyperlink Click="OnOpenWebsite" TextDecorations="{x:Null}" Foreground="{StaticResource SubtleText}"><Run Text="{Binding [Link_Website], Source={x:Static local:Loc.I}, Mode=OneWay}"/></Hyperlink>
                     </TextBlock>

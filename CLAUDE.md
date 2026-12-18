@@ -17,7 +17,7 @@ Laget av **Birkeland Digital** (birkelanddigital.no). Live på **https://byteroo
 | Nettside | https://byteroom.org (Hetzner, se DEPLOY-seksjon) |
 | Nedlastingsside-kilde | `landing/index.html` (tospråklig, `data-i18n` + JS) |
 | Donasjon | paypal.me/ojbirke |
-| Nåværende versjon | **1.1.0** (bildemodul) |
+| Nåværende versjon | **1.1.1** (bildemodul + automatisk oppdatering) |
 | gh CLI | installert + innlogget som `Ojbirke` |
 
 ## Prosjektstruktur (kildefiler)
@@ -36,6 +36,11 @@ Laget av **Birkeland Digital** (birkelanddigital.no). Live på **https://byteroo
   `PhotoCull.cs` (opptak, serier, innebygd JPEG i RAW), `CloudFolders.cs`, `PhotoSettings.cs`
   (`%APPDATA%\Byteroom\photos.json`). `CullImage.cs` dekoder bilder (WPF).
   Modulen sletter aldri bilder direkte: fjerning går til `<disk>:\Byteroom-karantene`.
+- `Updater.cs` — ser etter ny versjon via GitHub Releases-API-et (ved oppstart, høyst én gang
+  i døgnet, og fra lenken i statuslinjen) og oppdaterer: installert kopi kjører
+  `Byteroom-Setup-<ver>.exe /SILENT`, portabel kopi bytter ut exe-fila. **Filnavnene på
+  utgivelsen må derfor være nøyaktig `Byteroom-Setup-<ver>.exe` og `Byteroom.exe`**, og
+  taggen `v<ver>`. `AppSettings` ligger i `%APPDATA%\Byteroom\settings.json`.
 - `landing/` — nettsiden: `index.html`, `sitemap.xml`, `robots.txt`, `favicon.ico`
 
 ## Bygg & release (kjør fra `C:\Claude\Filsystem\StoreFiler`)
@@ -89,7 +94,8 @@ Etter deploy: republiser Claude-artefakten (samme fil) og `git push`.
 
 ## Status & mulige neste steg
 
-- ✅ v1.1.0 live: bildemodul, nettside med sitemap/robots, begge filer på GitHub
+- ✅ v1.1.1 live: automatisk oppdatering fra appen
+- ✅ v1.1.0: bildemodul, nettside med sitemap/robots, begge filer på GitHub
 - ✅ v1.0.1: tospråklig app + nettside, TLS auto-fornyes
 - ✅ Nettside: sikkerhetsnotis, favicon, «Om Birkeland Digital»-seksjon
 - Åpne idéer: versjonsløse nedlastingslenker (`/releases/latest`) + cache-header,

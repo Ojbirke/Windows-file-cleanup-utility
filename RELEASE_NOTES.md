@@ -7,6 +7,13 @@ Første offisielle utgivelse av **Byteroom** — et Windows-verktøy som ser ut 
 - **Trygg sletting** — alt går til papirkurven, aldri rett i søpla.
 - **Hurtigfilter** — vis «bare trygge» med ett klikk.
 
+## 🔄 Nytt i 1.1.1 — automatisk oppdatering
+- **Oppdatering fra appen** — Byteroom ser etter ny versjon ved oppstart (høyst én gang i døgnet) og viser en linje øverst når det finnes en. «Oppdater nå» laster ned, kontrollerer fila og starter appen på nytt.
+- **Se etter oppdatering** — egen lenke nederst i vinduet, ved siden av versjonsnummeret.
+- **Kan slås av** — fjern krysset for «Se etter oppdateringer ved oppstart».
+
+Sjekken henter bare versjonsnummeret fra GitHub. Ingen opplysninger om deg eller filene dine sendes.
+
 ## 🖼 Nytt i 1.1.0 — bildemodul
 Knappen **🖼 Bilder** åpner et eget verktøy for å holde orden på bilder og video:
 - **Oversikt** — se hvor bildene ligger på PC-en, mappe for mappe, med antall RAW, video og filer som bare ligger i skyen.
@@ -23,7 +30,7 @@ Alt skjer lokalt på PC-en. Bildemodulen sletter aldri bilder direkte.
 - **Feilrettet**: appen krasjet ved oppstart når den var lastet ned fra internett (TwoWay-binding mot skrivebeskyttet språkressurs).
 
 ## ⬇️ Last ned
-- **Byteroom-Setup-1.1.0.exe** — installer (Start-meny + avinstaller). Anbefalt.
+- **Byteroom-Setup-1.1.1.exe** — installer (Start-meny + avinstaller). Anbefalt.
 - **Byteroom.exe** — portabel, ingen installasjon. Bare dobbeltklikk.
 
 Krever Windows 10/11 (64-bit). **Ingen .NET nødvendig.**

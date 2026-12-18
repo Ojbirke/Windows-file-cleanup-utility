@@ -25,6 +25,106 @@ public partial class MainWindow : Window
         // Snarvei: «Byteroom.exe --photos» åpner bildemodulen direkte.
         if (Environment.GetCommandLineArgs().Contains("--photos", StringComparer.OrdinalIgnoreCase))
             Loaded += (_, _) => OnOpenPhotos(this, new RoutedEventArgs());
+
+        VersionText.Text = "v" + AppLinks.Version;
+        UpdateAutoCheck.IsChecked = AppSettings.Current.CheckUpdatesAtStartup;
+        Loaded += async (_, _) =>
+        {
+            Updater.CleanupAfterUpdate();
+            if (Updater.StartupCheckDue) await CheckForUpdate(silent: true);
+        };
+    }
+
+    // ---- Oppdatering ----
+
+    private UpdateInfo? _update;
+    private CancellationTokenSource? _updateCts;
+
+    private async void OnCheckUpdate(object sender, RoutedEventArgs e) => await CheckForUpdate(silent: false);
+
+    /// <summary>Ser etter ny versjon. Stille = vis bare noe hvis det faktisk finnes en ny.</summary>
+    private async Task CheckForUpdate(bool silent)
+    {
+        if (_updateCts is not null) return;   // nedlasting pågår
+        if (!silent) ShowUpdateBanner(Loc.T("Up_Checking"), canUpdate: false);
+        try
+        {
+            _update = await Updater.CheckAsync();
+            if (Updater.IsNewer(_update))
+                ShowUpdateBanner(string.Format(Loc.T("Up_Available"), _update.Latest, AppLinks.Version), canUpdate: true);
+            else if (!silent)
+                ShowUpdateBanner(string.Format(Loc.T("Up_Latest"), AppLinks.Version), canUpdate: false);
+        }
+        catch
+        {
+            if (!silent) ShowUpdateBanner(Loc.T("Up_CheckFailed"), canUpdate: false);
+        }
+    }
+
+    private void ShowUpdateBanner(string text, bool canUpdate)
+    {
+        UpdateText.Text = text;
+        UpdateNowButton.Visibility = UpdateNotesButton.Visibility = canUpdate ? Visibility.Visible : Visibility.Collapsed;
+        UpdateNowButton.IsEnabled = true;
+        UpdateProgress.Visibility = Visibility.Collapsed;
+        UpdateBanner.Visibility = Visibility.Visible;
+    }
+
+    private void OnUpdateNotes(object sender, RoutedEventArgs e) => OpenUrl(_update?.PageUrl ?? Updater.ReleasesPage);
+
+    private void OnUpdateClose(object sender, RoutedEventArgs e)
+    {
+        _updateCts?.Cancel();
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnUpdateAutoToggle(object sender, RoutedEventArgs e)
+    {
+        bool on = UpdateAutoCheck.IsChecked == true;
+        if (AppSettings.Current.CheckUpdatesAtStartup == on) return;   // settes også når vinduet åpnes
+        AppSettings.Current.CheckUpdatesAtStartup = on;
+        AppSettings.Current.Save();
+    }
+
+    private async void OnUpdateNow(object sender, RoutedEventArgs e)
+    {
+        if (_update is null || _updateCts is not null) return;
+        var asset = Updater.AssetFor(_update);
+        if (asset is null) { OpenUrl(_update.PageUrl); return; }   // utgivelsen mangler fila vi trenger
+
+        bool installed = Updater.IsInstalled;
+        string target = installed ? Updater.SetupDownloadPath(_update) : Updater.PortableDownloadPath;
+        _updateCts = new CancellationTokenSource();
+        UpdateNowButton.IsEnabled = false;
+        UpdateProgress.Value = 0;
+        UpdateProgress.Visibility = Visibility.Visible;
+        UpdateText.Text = string.Format(Loc.T("Up_Downloading"), _update.Latest, SizeConverter.Format(asset.Size));
+        try
+        {
+            var progress = new Progress<double>(p => UpdateProgress.Value = p);
+            await Updater.DownloadAsync(asset, target, progress, _updateCts.Token);
+            UpdateText.Text = Loc.T("Up_Installing");
+            if (installed) Updater.RunInstaller(target);
+            else Updater.SwapPortableAndRestart(target);
+            System.Windows.Application.Current.Shutdown();
+        }
+        catch (OperationCanceledException) { /* brukeren lukket varselet */ }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // Brukeren svarte nei på Windows-spørsmålet om tillatelse.
+            ShowUpdateBanner(Loc.T("Up_Declined"), canUpdate: true);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException && !installed)
+        {
+            // Mappen kan ikke skrives til — la brukeren laste ned selv.
+            ShowUpdateBanner(Loc.T("Up_ManualNeeded"), canUpdate: true);
+            OpenUrl(_update.PageUrl);
+        }
+        catch (Exception ex)
+        {
+            ShowUpdateBanner(string.Format(Loc.T("Up_Failed"), ex.Message), canUpdate: true);
+        }
+        finally { _updateCts = null; }
     }
 
     // ---- Bildemodul ----

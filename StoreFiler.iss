@@ -3,7 +3,7 @@
 ; sluttbrukeren trenger IKKE ha .NET installert.
 
 #define MyAppName "Byteroom"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.1.1"
 #define MyAppPublisher "Byteroom"
 #define MyAppURL "https://github.com/Ojbirke/Windows-file-cleanup-utility"
 #define MyAppExeName "Byteroom.exe"
@@ -47,3 +47,5 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+; Stille oppdatering startet fra appen: start Byteroom igjen som den vanlige brukeren.
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser; Check: WizardSilent
