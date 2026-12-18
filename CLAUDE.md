@@ -17,7 +17,7 @@ Laget av **Birkeland Digital** (birkelanddigital.no). Live på **https://byteroo
 | Nettside | https://byteroom.org (Hetzner, se DEPLOY-seksjon) |
 | Nedlastingsside-kilde | `landing/index.html` (tospråklig, `data-i18n` + JS) |
 | Donasjon | paypal.me/ojbirke |
-| Nåværende versjon | **1.0.1** (tospråklig + oppstartsfiks) |
+| Nåværende versjon | **1.1.0** (bildemodul) |
 | gh CLI | installert + innlogget som `Ojbirke` |
 
 ## Prosjektstruktur (kildefiler)
@@ -29,6 +29,14 @@ Laget av **Birkeland Digital** (birkelanddigital.no). Live på **https://byteroo
   `Mode=OneWay`** (ellers TwoWay → krasj mot skrivebeskyttet indexer, se 1.0.1-fiks).
 - `FileItem.cs`, `SizeConverter.cs`, `HexBrushConverter.cs`, `NativeMethods.cs` (papirkurv),
   `AppLinks.cs` (lenker), `icon.ico`, `make-icon.ps1`
+- **Bildemodul** (knappen 🖼 Bilder, eller `Byteroom.exe --photos`): `PhotoWindow.xaml(.cs)`
+  (faner: Status, Oversikt, Duplikater, Samle inn, Utvalg), `CullWindow.xaml(.cs)` (utvalgsvindu).
+  Logikken er WPF-fri og kan testes i en konsoll-harness: `PhotoScanner.cs` (oversikt,
+  duplikater, karantene), `PhotoImporter.cs` (opptaksdato, import), `PhotoBackup.cs`,
+  `PhotoCull.cs` (opptak, serier, innebygd JPEG i RAW), `CloudFolders.cs`, `PhotoSettings.cs`
+  (`%APPDATA%\Byteroom\photos.json`). `CullImage.cs` dekoder bilder (WPF).
+  Modulen sletter aldri bilder direkte: fjerning går til `<disk>:\Byteroom-karantene`.
+- `landing/` — nettsiden: `index.html`, `sitemap.xml`, `robots.txt`, `favicon.ico`
 
 ## Bygg & release (kjør fra `C:\Claude\Filsystem\StoreFiler`)
 
@@ -81,7 +89,8 @@ Etter deploy: republiser Claude-artefakten (samme fil) og `git push`.
 
 ## Status & mulige neste steg
 
-- ✅ v1.0.1 live: tospråklig app + nettside, begge filer på GitHub, TLS auto-fornyes
+- ✅ v1.1.0 live: bildemodul, nettside med sitemap/robots, begge filer på GitHub
+- ✅ v1.0.1: tospråklig app + nettside, TLS auto-fornyes
 - ✅ Nettside: sikkerhetsnotis, favicon, «Om Birkeland Digital»-seksjon
 - Åpne idéer: versjonsløse nedlastingslenker (`/releases/latest`) + cache-header,
   OG-delingsbilde, kodesignering mot SmartScreen, Microsoft Store, klikkbare app-chips

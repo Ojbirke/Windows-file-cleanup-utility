@@ -7,12 +7,23 @@ Første offisielle utgivelse av **Byteroom** — et Windows-verktøy som ser ut 
 - **Trygg sletting** — alt går til papirkurven, aldri rett i søpla.
 - **Hurtigfilter** — vis «bare trygge» med ett klikk.
 
+## 🖼 Nytt i 1.1.0 — bildemodul
+Knappen **🖼 Bilder** åpner et eget verktøy for å holde orden på bilder og video:
+- **Oversikt** — se hvor bildene ligger på PC-en, mappe for mappe, med antall RAW, video og filer som bare ligger i skyen.
+- **Duplikater** — finner identiske kopier (sammenligner innholdet, ikke bare navnet). Overflødige kopier flyttes til en karantenemappe, så alt kan angres.
+- **Samle inn** — kopierer nye bilder inn i biblioteket, sortert på år og måned etter opptaksdato. Bilder du allerede har, hoppes over.
+- **Utvalg** — bla raskt gjennom en mappe, merk behold/forkast med tastaturet, se serier samlet og sjekk skarphet i 100 %. RAW-filer vises uten ekstra programvare.
+- **Status og backup** — ett bilde av biblioteket, nye bilder, duplikater og backup. Backup kopierer bare nye og endrede filer og sletter aldri noe.
+- **Skymapper** — OneDrive, Jottacloud, Dropbox, Google Drive og iCloud Drive gjenkjennes og kan velges som backupmål, med advarsel hvis det ikke er nok plass.
+
+Alt skjer lokalt på PC-en. Bildemodulen sletter aldri bilder direkte.
+
 ## 🌐 Nytt i 1.0.1
 - **Tospråklig**: hele appen på norsk og engelsk, med 🌐-bryter (auto-velger etter Windows-språket).
 - **Feilrettet**: appen krasjet ved oppstart når den var lastet ned fra internett (TwoWay-binding mot skrivebeskyttet språkressurs).
 
 ## ⬇️ Last ned
-- **Byteroom-Setup-1.0.1.exe** — installer (Start-meny + avinstaller). Anbefalt.
+- **Byteroom-Setup-1.1.0.exe** — installer (Start-meny + avinstaller). Anbefalt.
 - **Byteroom.exe** — portabel, ingen installasjon. Bare dobbeltklikk.
 
 Krever Windows 10/11 (64-bit). **Ingen .NET nødvendig.**

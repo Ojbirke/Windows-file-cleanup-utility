@@ -1,6 +1,6 @@
 # Byteroom — release & deploy-runbook
 
-Prosjektet er **live**: kode på GitHub, nettside på byteroom.org, v1.0.1 publisert.
+Prosjektet er **live**: kode på GitHub, nettside på byteroom.org, v1.1.0 publisert.
 Denne fila er oppskriften for å lage en **ny release** og oppdatere nettsiden.
 Full prosjektkontekst ligger i [CLAUDE.md](CLAUDE.md).
 
@@ -10,7 +10,7 @@ Full prosjektkontekst ligger i [CLAUDE.md](CLAUDE.md).
 |------|-------|
 | Repo | github.com/Ojbirke/Windows-file-cleanup-utility |
 | Nettside | https://byteroom.org |
-| Siste versjon | 1.0.1 |
+| Siste versjon | 1.1.0 |
 | Filer | `Byteroom-Setup-<ver>.exe` (installer), `Byteroom.exe` (portabel) |
 
 ## Ny release — steg for steg

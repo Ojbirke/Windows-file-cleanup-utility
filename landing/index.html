@@ -10,6 +10,15 @@
 <title>Byteroom — finn og frigjør plass på PC-en</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230a7bd6'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='6'%20stroke-linecap='round'%3E%3Ccircle%20cx='27'%20cy='27'%20r='13'/%3E%3Cline%20x1='37'%20y1='37'%20x2='49'%20y2='49'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="alternate icon" href="/favicon.ico">
+<link rel="canonical" href="https://byteroom.org/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Byteroom">
+<meta property="og:url" content="https://byteroom.org/">
+<meta property="og:title" content="Byteroom — frigjør plass og hold orden på bildene">
+<meta property="og:description" content="Gratis Windows-verktøy: finn store filer du trygt kan slette, og rydd i bildene med duplikatsøk, utvalg og backup.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Byteroom","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.0","url":"https://byteroom.org/","downloadUrl":"https://github.com/Ojbirke/Windows-file-cleanup-utility/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"NOK"},"author":{"@type":"Organization","name":"Birkeland Digital","url":"https://birkelanddigital.no"}}</script>
 
 <style>
   :root {
@@ -300,6 +309,7 @@
       <div class="nav-right">
         <div class="nav-links">
           <a href="#funksjoner" data-i18n="nav_features">Funksjoner</a>
+          <a href="#bilder" data-i18n="nav_photos">Bilder</a>
           <a href="#sikkerhet" data-i18n="nav_safety">Sikkerhet</a>
           <a href="#last" data-i18n="nav_download">Last ned</a>
           <a href="#om" data-i18n="nav_about">Om</a>
@@ -317,7 +327,7 @@
         <h1 data-i18n-html="hero_h1">Finn de <span class="hl">store filene</span> som spiser opp disken din.</h1>
         <p class="lede" data-i18n-html="hero_lede">Skann en mappe eller hele disken, se de største filene øverst, og få vite hvilke som er <strong>trygge å slette</strong> — alt med utseende og følelse som Utforskeren.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" data-i18n-html="hero_btn_primary" href="https://github.com/Ojbirke/Windows-file-cleanup-utility/releases/latest/download/Byteroom-Setup-1.0.1.exe">
+          <a class="btn btn-primary" data-i18n-html="hero_btn_primary" href="https://github.com/Ojbirke/Windows-file-cleanup-utility/releases/latest/download/Byteroom-Setup-1.1.0.exe">
             ↓ Last ned for Windows <small>Setup · 66 MB</small>
           </a>
           <a class="btn btn-ghost" data-i18n="hero_btn_ghost" href="#last">Andre nedlastinger</a>
@@ -398,6 +408,46 @@
   </div>
 </section>
 
+<section id="bilder">
+  <div class="wrap">
+    <p class="kicker" data-i18n="ph_kicker">Nytt i 1.1</p>
+    <h2 data-i18n="ph_h2">Hold orden på bildene også.</h2>
+    <p class="section-lede" data-i18n="ph_lede">Bildemodulen gir deg oversikt over alle bilder og videoer på PC-en, rydder i kopier og hjelper deg å velge ut de beste — for både hobbyfotografer og profesjonelle. Ingen katalog, ingen abonnement, alt lokalt.</p>
+    <div class="features">
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7z"/><path d="M9 4v13"/><path d="M15 7v13"/></svg></div>
+        <h3 data-i18n="ph1_h3">Oversikt</h3>
+        <p data-i18n="ph1_p">Se hvor bildene faktisk ligger, mappe for mappe — JPEG, RAW og video, og hvilke filer som bare ligger i skyen.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
+        <h3 data-i18n="ph2_h3">Duplikater</h3>
+        <p data-i18n="ph2_p">Finner identiske kopier ved å sammenligne innholdet, ikke bare navnet. Overflødige kopier flyttes til karantene, så alt kan angres.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3 data-i18n="ph3_h3">Samle inn</h3>
+        <p data-i18n="ph3_p">Kopier nye bilder fra kort, mobil eller løse mapper inn i biblioteket, sortert på år og måned. Bilder du allerede har, hoppes over.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/><path d="M4 20h16"/></svg></div>
+        <h3 data-i18n="ph4_h3">Utvalg</h3>
+        <p data-i18n="ph4_p">Bla raskt gjennom et opptak, merk behold eller forkast med tastaturet, se serier samlet og sjekk skarphet i 100 %. RAW vises uten ekstra programvare.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.800-1-8-4.500-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 data-i18n="ph5_h3">Status og backup</h3>
+        <p data-i18n="ph5_p">Ett bilde av biblioteket: nye bilder, duplikater og når du sist tok backup. Backup kopierer bare nye og endrede filer, og sletter aldri noe.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-7.970A5.500 5.500 0 0 1 17 9a4.500 4.500 0 0 1 .5 9H7z"/></svg></div>
+        <h3 data-i18n="ph6_h3">Skymapper</h3>
+        <p data-i18n="ph6_p">OneDrive, Jottacloud, Dropbox, Google Drive og iCloud Drive gjenkjennes og kan velges som backupmål — med advarsel hvis plassen ikke holder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="sikkerhet">
   <div class="wrap">
     <p class="kicker" data-i18n="safe_kicker">Trafikklyset</p>
@@ -433,13 +483,13 @@
       <div class="dl reco reveal">
         <span class="badge" data-i18n="dl_badge">Anbefalt</span>
         <h3 data-i18n="dl1_h3">Installer</h3>
-        <div class="meta">Byteroom-Setup-1.0.1.exe · 66 MB</div>
+        <div class="meta">Byteroom-Setup-1.1.0.exe · 66 MB</div>
         <ul>
           <li data-i18n="dl1_li1">Snarvei i Start-menyen</li>
           <li data-i18n="dl1_li2">Enkel avinstallering</li>
           <li data-i18n="dl1_li3">Installerer som et vanlig program</li>
         </ul>
-        <a class="btn btn-primary" data-i18n="dl1_btn" href="https://github.com/Ojbirke/Windows-file-cleanup-utility/releases/latest/download/Byteroom-Setup-1.0.1.exe">↓ Last ned installer</a>
+        <a class="btn btn-primary" data-i18n="dl1_btn" href="https://github.com/Ojbirke/Windows-file-cleanup-utility/releases/latest/download/Byteroom-Setup-1.1.0.exe">↓ Last ned installer</a>
       </div>
       <div class="dl reveal">
         <h3 data-i18n="dl2_h3">Portabel</h3>
@@ -493,7 +543,7 @@
 
 <footer>
   <div class="wrap foot-row">
-    <div data-i18n-html="foot_made">Byteroom · v1.0.1 · Laget av <a href="https://birkelanddigital.no">Birkeland Digital</a></div>
+    <div data-i18n-html="foot_made">Byteroom · v1.1.0 · Laget av <a href="https://birkelanddigital.no">Birkeland Digital</a></div>
     <div class="foot-links">
       <a href="https://birkelanddigital.no">Birkeland Digital</a>
       <a href="#last" data-i18n="foot_download">Last ned</a>
@@ -507,6 +557,22 @@
   const I18N = {
     title: { no: `Byteroom — finn og frigjør plass på PC-en`, en: `Byteroom — find and free up space on your PC` },
     nav_features: { no: `Funksjoner`, en: `Features` },
+    ph_kicker: { no: `Nytt i 1.1`, en: `New in 1.1` },
+    ph_h2: { no: `Hold orden på bildene også.`, en: `Keep your photos in order too.` },
+    ph_lede: { no: `Bildemodulen gir deg oversikt over alle bilder og videoer på PC-en, rydder i kopier og hjelper deg å velge ut de beste — for både hobbyfotografer og profesjonelle. Ingen katalog, ingen abonnement, alt lokalt.`, en: `The photo module shows you every photo and video on your PC, cleans up copies and helps you pick the best ones — for hobbyists and professionals alike. No catalog, no subscription, everything local.` },
+    ph1_h3: { no: `Oversikt`, en: `Overview` },
+    ph1_p: { no: `Se hvor bildene faktisk ligger, mappe for mappe — JPEG, RAW og video, og hvilke filer som bare ligger i skyen.`, en: `See where your photos actually live, folder by folder — JPEG, RAW and video, and which files are only in the cloud.` },
+    ph2_h3: { no: `Duplikater`, en: `Duplicates` },
+    ph2_p: { no: `Finner identiske kopier ved å sammenligne innholdet, ikke bare navnet. Overflødige kopier flyttes til karantene, så alt kan angres.`, en: `Finds identical copies by comparing content, not just names. Redundant copies move to quarantine, so everything can be undone.` },
+    ph3_h3: { no: `Samle inn`, en: `Import` },
+    ph3_p: { no: `Kopier nye bilder fra kort, mobil eller løse mapper inn i biblioteket, sortert på år og måned. Bilder du allerede har, hoppes over.`, en: `Copy new photos from a card, phone or stray folders into your library, sorted by year and month. Photos you already have are skipped.` },
+    ph4_h3: { no: `Utvalg`, en: `Select` },
+    ph4_p: { no: `Bla raskt gjennom et opptak, merk behold eller forkast med tastaturet, se serier samlet og sjekk skarphet i 100 %. RAW vises uten ekstra programvare.`, en: `Flip quickly through a shoot, mark keep or reject from the keyboard, see bursts as series and check sharpness at 100%. RAW files open with no extra software.` },
+    ph5_h3: { no: `Status og backup`, en: `Status and backup` },
+    ph5_p: { no: `Ett bilde av biblioteket: nye bilder, duplikater og når du sist tok backup. Backup kopierer bare nye og endrede filer, og sletter aldri noe.`, en: `One view of your library: new photos, duplicates and when you last backed up. Backup copies only new and changed files, and never deletes anything.` },
+    ph6_h3: { no: `Skymapper`, en: `Cloud folders` },
+    ph6_p: { no: `OneDrive, Jottacloud, Dropbox, Google Drive og iCloud Drive gjenkjennes og kan velges som backupmål — med advarsel hvis plassen ikke holder.`, en: `OneDrive, Jottacloud, Dropbox, Google Drive and iCloud Drive are detected and can be picked as backup targets — with a warning if space runs short.` },
+    nav_photos: { no: `Bilder`, en: `Photos` },
     nav_safety: { no: `Sikkerhet`, en: `Safety` },
     nav_download: { no: `Last ned`, en: `Download` },
     nav_about: { no: `Om`, en: `About` },
@@ -579,8 +645,8 @@
     donate_lede: { no: `Programmet er gratis. Vil du takke for jobben, setter jeg stor pris på en liten donasjon — den holder prosjektet i live.`, en: `The app is free. If you'd like to say thanks, a small donation is hugely appreciated — it keeps the project alive.` },
     donate_btn: { no: `Spander en kaffe ☕`, en: `Buy me a coffee ☕` },
     foot_made: {
-      no: `Byteroom · v1.0.1 · Laget av <a href="https://birkelanddigital.no">Birkeland Digital</a>`,
-      en: `Byteroom · v1.0.1 · Made by <a href="https://birkelanddigital.no">Birkeland Digital</a>`
+      no: `Byteroom · v1.1.0 · Laget av <a href="https://birkelanddigital.no">Birkeland Digital</a>`,
+      en: `Byteroom · v1.1.0 · Made by <a href="https://birkelanddigital.no">Birkeland Digital</a>`
     },
     foot_download: { no: `Last ned`, en: `Download` },
     foot_donate: { no: `Doner`, en: `Donate` },
